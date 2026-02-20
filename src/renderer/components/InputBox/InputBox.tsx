@@ -31,6 +31,7 @@ import { useProviders } from '@/hooks/useProviders'
 import { useIsSmallScreen } from '@/hooks/useScreenChange'
 import { useTokenCount } from '@/hooks/useTokenCount'
 import { cn } from '@/lib/utils'
+import { createPlanningJob } from '@/packages/document-generation'
 import { trackingEvent } from '@/packages/event'
 import * as picUtils from '@/packages/pic_utils'
 import platform from '@/platform'
@@ -44,6 +45,7 @@ import { delay } from '@/utils'
 import { featureFlags } from '@/utils/feature-flags'
 import { trackEvent } from '@/utils/track'
 import {
+  type DocumentType,
   type KnowledgeBase,
   type Message,
   ModelProviderEnum,
@@ -144,6 +146,7 @@ const InputBox = forwardRef<InputBoxRef, InputBoxProps>(
     const attachments = preConstructedMessage.attachments || []
 
     const { session: currentSession } = useSession(sessionId || null)
+    const showOfficeActions = sessionType === 'chat' && !!currentSession && !isNewSession
     const { sessionSettings: currentSessionMergedSettings } = useSessionSettings(sessionId || null)
 
     // Get current messages for token counting - will only recalculate when stable messages actually change
@@ -424,6 +427,22 @@ const InputBox = forwardRef<InputBoxRef, InputBoxProps>(
         setShowRollbackThreadButton(false)
       }
     }
+
+    const handleCreateOfficePlan = useCallback(
+      (type: DocumentType) => {
+        if (!currentSession) {
+          return
+        }
+        const job = createPlanningJob(currentSession, type)
+        toastActions.add(`Created ${type.toUpperCase()} planning job`)
+        console.info('document-generation:planning-created', {
+          jobId: job.id,
+          sessionId: currentSession.id,
+          type,
+        })
+      },
+      [currentSession]
+    )
 
     // ----- Preprocessing helpers -----
     const startLinkPreprocessing = (url: string) => {
@@ -926,6 +945,46 @@ const InputBox = forwardRef<InputBoxRef, InputBoxProps>(
             <Flex gap={isSmallScreen ? 'xxs' : 'sm'} align="flex-end" justify="flex-end" flex="1 1 auto ">
               {/* Wrap TokenCountMenu and ModelSelector in a Flex with center alignment */}
               <Flex gap={isSmallScreen ? 'xxs' : 'sm'} align="center">
+                {showOfficeActions &&
+                  (isSmallScreen ? (
+                    <Menu
+                      trigger="click"
+                      keepMounted
+                      transitionProps={{
+                        transition: 'pop',
+                        duration: 200,
+                      }}
+                    >
+                      <Menu.Target>
+                        <Button variant="light" size="compact-xs" px="xs">
+                          {t('Export')}
+                        </Button>
+                      </Menu.Target>
+                      <Menu.Dropdown>
+                        <Menu.Item onClick={() => handleCreateOfficePlan('word')}>{t('Generate Word')}</Menu.Item>
+                        <Menu.Item onClick={() => handleCreateOfficePlan('ppt')}>{t('Generate PPT')}</Menu.Item>
+                        <Menu.Item onClick={() => handleCreateOfficePlan('excel')}>{t('Generate Excel')}</Menu.Item>
+                      </Menu.Dropdown>
+                    </Menu>
+                  ) : (
+                    <Flex gap="xxs" align="center">
+                      <Button variant="light" size="compact-xs" px="xs" onClick={() => handleCreateOfficePlan('word')}>
+                        {t('Word')}
+                      </Button>
+                      <Button variant="light" size="compact-xs" px="xs" onClick={() => handleCreateOfficePlan('ppt')}>
+                        {t('PPT')}
+                      </Button>
+                      <Button
+                        variant="light"
+                        size="compact-xs"
+                        px="xs"
+                        onClick={() => handleCreateOfficePlan('excel')}
+                      >
+                        {t('Excel')}
+                      </Button>
+                    </Flex>
+                  ))}
+
                 {/* Token count display */}
                 {sessionType !== 'picture' && (
                   <TokenCountMenu

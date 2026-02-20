@@ -7,9 +7,9 @@
   - [x] Planner baseline that uses latest user message as primary intent
   - [x] Job store with async lifecycle states (`queued -> planning -> generating -> ready/failed/canceled`)
   - [x] Unit tests for planner/store regression protection
-- [ ] WI-02 Chat UI trigger entry
-  - [ ] Add `Word/PPT/Excel` actions near send button
-  - [ ] Responsive overflow dropdown when width is limited
+- [x] WI-02 Chat UI trigger entry
+  - [x] Add `Word/PPT/Excel` actions near send button
+  - [x] Responsive overflow dropdown when width is limited
 - [ ] WI-03 Planning experience
   - [ ] Planning modal with editable outline and options
   - [ ] Word image-generation confirmation gate

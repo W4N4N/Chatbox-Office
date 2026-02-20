@@ -1,0 +1,45 @@
+import { beforeEach, describe, expect, test } from 'vitest'
+import type { Session } from 'src/shared/types'
+import { documentJobStore } from '@/stores/documentJobStore'
+import { createPlanningJob } from './actions'
+
+function resetStore() {
+  documentJobStore.setState({ jobs: {} })
+}
+
+function mockSession(): Session {
+  return {
+    id: 'session-job-1',
+    name: 'Session Job',
+    type: 'chat',
+    messages: [
+      {
+        id: 'u1',
+        role: 'user',
+        contentParts: [{ type: 'text', text: 'create a doc please' }],
+      },
+      {
+        id: 'a1',
+        role: 'assistant',
+        contentParts: [{ type: 'text', text: 'ok' }],
+      },
+    ],
+  }
+}
+
+describe('document generation actions', () => {
+  beforeEach(() => {
+    resetStore()
+  })
+
+  test('createPlanningJob creates planning job with initial plan', () => {
+    const session = mockSession()
+    const job = createPlanningJob(session, 'word')
+
+    expect(job.sessionId).toBe(session.id)
+    expect(job.type).toBe('word')
+    expect(job.status).toBe('planning')
+    expect(job.plan).toBeDefined()
+    expect(job.plan?.requestImageGenerationConfirmation).toBe(true)
+  })
+})
