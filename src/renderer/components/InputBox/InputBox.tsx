@@ -64,6 +64,7 @@ import ModelSelector from '../ModelSelector'
 import MCPMenu from '../mcp/MCPMenu'
 import { ScalableIcon } from '../ScalableIcon'
 import { Keys } from '../Shortcut'
+import DocumentJobTracker from '../document-generation/DocumentJobTracker'
 import { ImageUploadButton } from './ImageUploadButton'
 import { ImageUploadInput } from './ImageUploadInput'
 import {
@@ -757,6 +758,8 @@ const InputBox = forwardRef<InputBoxRef, InputBoxProps>(
               ))}
             </Flex>
           )}
+
+          {showOfficeActions && <DocumentJobTracker sessionId={currentSession?.id} />}
 
           <Flex px="sm" pb="sm" align="flex-end" justify="space-between" gap="0" wrap="wrap">
             <Flex gap="md" flex="0 1 auto" className="!hidden sm:!flex">
