@@ -435,6 +435,7 @@ const InputBox = forwardRef<InputBoxRef, InputBoxProps>(
         }
         const job = createPlanningJob(currentSession, type)
         toastActions.add(`Created ${type.toUpperCase()} planning job`)
+        void NiceModal.show('document-generation-plan', { jobId: job.id })
         console.info('document-generation:planning-created', {
           jobId: job.id,
           sessionId: currentSession.id,

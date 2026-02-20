@@ -31,7 +31,7 @@ describe('documentJobStore', () => {
     })
 
     const planned = documentJobStore.getState().jobs[created.id]
-    expect(planned.status).toBe('planning')
+    expect(planned.status).toBe('awaiting_confirmation')
     expect(planned.plan?.summary).toBe('plan')
 
     documentJobStore.getState().setOutput(created.id, {

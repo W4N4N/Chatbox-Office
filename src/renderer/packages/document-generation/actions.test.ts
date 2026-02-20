@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from 'vitest'
 import type { Session } from 'src/shared/types'
 import { documentJobStore } from '@/stores/documentJobStore'
-import { createPlanningJob } from './actions'
+import { confirmPlanningJob, createPlanningJob } from './actions'
 
 function resetStore() {
   documentJobStore.setState({ jobs: {} })
@@ -38,8 +38,18 @@ describe('document generation actions', () => {
 
     expect(job.sessionId).toBe(session.id)
     expect(job.type).toBe('word')
-    expect(job.status).toBe('planning')
+    expect(job.status).toBe('awaiting_confirmation')
     expect(job.plan).toBeDefined()
     expect(job.plan?.requestImageGenerationConfirmation).toBe(true)
+  })
+
+  test('confirmPlanningJob enforces Word image confirmation when required', () => {
+    const session = mockSession()
+    const job = createPlanningJob(session, 'word')
+
+    expect(() => confirmPlanningJob(job.id)).toThrowError('Please confirm Word image generation before continuing')
+
+    const confirmed = confirmPlanningJob(job.id, { wordImageConfirmed: true })
+    expect(confirmed.status).toBe('queued')
   })
 })

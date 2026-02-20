@@ -10,9 +10,9 @@
 - [x] WI-02 Chat UI trigger entry
   - [x] Add `Word/PPT/Excel` actions near send button
   - [x] Responsive overflow dropdown when width is limited
-- [ ] WI-03 Planning experience
-  - [ ] Planning modal with editable outline and options
-  - [ ] Word image-generation confirmation gate
+- [x] WI-03 Planning experience
+  - [x] Planning modal with editable outline and options
+  - [x] Word image-generation confirmation gate
 - [ ] WI-04 Job execution runtime
   - [ ] Async non-blocking orchestration and progress/cancel/retry
   - [ ] Attach results into session history for reopen/download

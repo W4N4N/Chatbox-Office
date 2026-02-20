@@ -67,13 +67,14 @@ export const documentJobStore = createStore<DocumentJobState & DocumentJobAction
     if (!existing) {
       return
     }
+    const nextStatus = existing.status === 'ready' || existing.status === 'failed' ? existing.status : 'awaiting_confirmation'
     set((state) => ({
       jobs: {
         ...state.jobs,
         [jobId]: updateTimestamp({
           ...existing,
           plan,
-          status: existing.status === 'queued' ? 'awaiting_confirmation' : existing.status,
+          status: nextStatus,
           error: undefined,
         }),
       },
