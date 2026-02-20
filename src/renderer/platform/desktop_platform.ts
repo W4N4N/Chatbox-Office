@@ -1,6 +1,7 @@
 /** biome-ignore-all lint/suspicious/noExplicitAny: <any> */
 import localforage from 'localforage'
 import type { ElectronIPC } from 'src/shared/electron-types'
+import * as defaults from 'src/shared/defaults'
 import type { Config, Settings, ShortcutSetting } from 'src/shared/types'
 import { cache } from 'src/shared/utils/cache'
 import { v4 as uuidv4 } from 'uuid'
@@ -84,7 +85,13 @@ export default class DesktopPlatform implements Platform {
     return this.ipc.invoke('getConfig')
   }
   public async getSettings(): Promise<Settings> {
-    return this.ipc.invoke('getSettings')
+    const settings = await this.ipc.invoke('getSettings')
+    if (!settings) {
+      const fallback = defaults.settings()
+      await this.ipc.invoke('setStoreValue', 'settings', JSON.stringify(fallback))
+      return fallback
+    }
+    return settings
   }
 
   private needStoreInFile(key: string): boolean {

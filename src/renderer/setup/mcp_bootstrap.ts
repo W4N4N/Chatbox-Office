@@ -24,7 +24,12 @@ function monitorServerStatus() {
 
 platform
   .getSettings()
-  .then(({ mcp, licenseKey }) => {
+  .then((settings) => {
+    if (!settings) {
+      console.warn('mcp bootstrap skipped: settings is null')
+      return
+    }
+    const { mcp, licenseKey } = settings
     const servers = [
       ...(mcp.enabledBuiltinServers || []).map((id) => getBuiltinServerConfig(id, licenseKey)).filter((s) => !!s),
       ...(mcp.servers || []), // user defined servers
